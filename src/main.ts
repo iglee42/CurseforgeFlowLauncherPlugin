@@ -6,6 +6,21 @@ import logger from "./lib/logger";
 
 type Settings = {
 	cfFolder?: string;
+	sortBy?: string;
+};
+
+enum SortBy {
+	Name = "name",
+	TimePlayed = "timePlayed",
+	GameVersion = "gameVersion",
+	LastPlayed = "lastPlayed"
+}
+
+const sortFromLabels: Record<string, SortBy> = {
+    "Name": SortBy.Name,
+    "Time Played": SortBy.TimePlayed,
+    "Game Version": SortBy.GameVersion,
+    "Last Played": SortBy.LastPlayed
 };
 
 const events = ["launch_modpack", "context_menu"] as const;
@@ -20,6 +35,7 @@ flow.on("query", (params) => {
 	const results = [];
 	const modpacks = loadModpacks(flow.settings.cfFolder, query);
 	const settings = flow.settings;
+	const sortBy = sortFromLabels[settings.sortBy || "Name"] || SortBy.Name;
 
 	logger.debug(`Query received: "${queryRaw}", parsed as "${query}". Found ${modpacks.length} modpacks matching the query.`);
 
@@ -48,6 +64,23 @@ flow.on("query", (params) => {
 			context: [modpack, settings]
 		} as JSONRPCResponse<Events>);
 	}
+	results.sort((a, b) => {
+		const packA = a.context![0] as Modpack;
+		const packB = b.context![0] as Modpack;
+		switch (sortBy) {
+			case SortBy.Name:
+				return a.title.localeCompare(b.title);
+			case SortBy.TimePlayed:
+				return (packB.timePlayed || 0) - (packA.timePlayed || 0);
+			case SortBy.GameVersion:
+				return packB.gameVersion.localeCompare(packA.gameVersion);
+			case SortBy.LastPlayed:
+				return (packB.lastPlayed?.getTime() || 0) - (packA.lastPlayed?.getTime() || 0);
+			default:
+				return 0;
+		}
+	})
+
 	flow.showResult(...results);
 });
 

@@ -7,3 +7,15 @@ body:
         The folder where you have installed Minecraft with Curseforge. This is
         required to find the modpacks folders and launch them.
       defaultValue: '%USERPROFILE%\curseforge\minecraft'
+  - type: dropdown
+    attributes:
+      name: sortBy
+      label: Sort By
+      description: >-
+        How to sort the modpacks.
+      defaultValue: Name
+      options:
+        - Name
+        - Time Played
+        - Game Version
+        - Last Played

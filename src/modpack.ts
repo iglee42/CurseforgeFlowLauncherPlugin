@@ -33,6 +33,7 @@ function getDeepslate(): DeepslateCjs {
 type MinecraftInstance = {
     guid: string;
     gameTypeID: number;
+    lastPlayed?: string;
     name: string;
     profileImagePath?: string;
     timePlayed?: number;
@@ -56,6 +57,7 @@ export type Modpack = {
     version?: string;
     gameVersion: string;
     instanceFolder: string;
+    lastPlayed?: Date
 };
 
 export type QuickPlayWorld = {
@@ -140,7 +142,8 @@ function parseModpack(instanceFolder: string): Modpack | null {
             timePlayed: data.timePlayed || 0,
             version: data.manifest?.version,
             gameVersion: data.gameVersion,
-            instanceFolder: instanceFolder
+            instanceFolder: instanceFolder,
+            lastPlayed: data.lastPlayed ? new Date(data.lastPlayed) : undefined
         };
     } catch {
         return null;
