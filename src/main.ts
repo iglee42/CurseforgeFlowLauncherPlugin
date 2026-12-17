@@ -23,7 +23,7 @@ const sortFromLabels: Record<string, SortBy> = {
     "Last Played": SortBy.LastPlayed
 };
 
-const events = ["launch_modpack", "context_menu"] as const;
+const events = ["launch_modpack", "context_menu", "open_modpack_folder"] as const;
 type Events = (typeof events)[number];
 
 const flow = new Flow<Events, Settings>("assets/curseforge-logo.png");
@@ -96,6 +96,13 @@ flow.on("context_menu", (params) => {
 		iconPath: modpack.iconPath
 	} as JSONRPCResponse<Events>);
 
+	results.push({
+		title: `Open Folder`,
+		subtitle: `Open the folder containing the modpack instance`,
+		method: "open_modpack_folder",
+		parameters: [modpack],
+		iconPath: 'assets/folder.png'
+	} as JSONRPCResponse<Events>);
 
 	// TODO : Add the quickplay worlds when curseforge add deeplink's parameter for them
 	/*const quickplayWorld = getQuickPlayWorlds(modpack, settings?.cfFolder || "")
@@ -112,6 +119,11 @@ flow.on("context_menu", (params) => {
 
 	flow.showResult(...results)
 })
+
+flow.on("open_modpack_folder", (params) => {
+	const modpack = params[0] as Modpack;
+	open(modpack.instanceFolder);
+});
 
 flow.on("launch_modpack", (params) => {
 	const [guid, gameTypeId] = z.tuple([z.string(), z.number()]).parse(params);
